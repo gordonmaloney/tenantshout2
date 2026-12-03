@@ -6,6 +6,11 @@ import Grid from "@mui/material/Grid2";
 import { webmailProviders } from "./webmailProviders";
 import { Stack } from '@mui/material'
 
+// RFC 6068 requires line breaks in a mailto body to be encoded as CRLF.
+// Normalising first also avoids turning existing CRLF into doubled breaks.
+const encodeMailtoBody = (value) =>
+	encodeURIComponent(value.replace(/\r\n|\r|\n/g, "\r\n"));
+
 const ModalStyle = {
 	position: "absolute",
 	fontFamily: "var(--font)",
@@ -71,12 +76,14 @@ export const SendModal = ({
 			);
 		} else {
 			// 4b) mailto: fallback
-const query = [];
-if (newSubject) query.push(`subject=${encodeURIComponent(newSubject)}`);
-if (newTemplate) query.push(`body=${encodeURIComponent(newTemplate)}`);
-if (effectiveBcc) query.push(`bcc=${encodeURIComponent(effectiveBcc)}`);
+			const query = [];
+			if (newSubject) query.push(`subject=${encodeURIComponent(newSubject)}`);
+			if (newTemplate) query.push(`body=${encodeMailtoBody(newTemplate)}`);
+			if (effectiveBcc) query.push(`bcc=${encodeURIComponent(effectiveBcc)}`);
 
-sendLink = `mailto:${toList}${query.length ? "?" + query.join("&") : ""}`;
+			sendLink = `mailto:${toList}${
+				query.length ? "?" + query.join("&") : ""
+			}`;
 		}
 
 		// 5) return link
